@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElevenLabs Playground</title>
+<style>
+  :root {
+    --bg: #07070a;
+    --surface: #0f0f14;
+    --surface2: #16161e;
+    --border: #26262f;
+    --accent: #f97316;
+    --accent2: #ea6c09;
+    --accent-dim: rgba(249,115,22,.1);
+    --text: #f1f1f5;
+    --text2: #858594;
+    --green: #22c55e;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --radius: 12px;
+    --shadow-sm: 0 2px 10px rgba(0,0,0,.35);
+    --shadow: 0 4px 28px rgba(0,0,0,.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    background-image: radial-gradient(ellipse 90% 60% at 50% -10%, rgba(249,115,22,.08) 0%, transparent 65%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ── */
+  header {
+    background: rgba(8,8,12,.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(249,115,22,.14);
+    box-shadow: 0 1px 0 rgba(249,115,22,.07), 0 4px 32px rgba(0,0,0,.45);
+    padding: 0 28px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, #f97316, #fb923c);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 2px 14px rgba(249,115,22,.45);
+  }
+  .logo-text {
+    background: linear-gradient(130deg, #f1f1f5 30%, rgba(249,115,22,.85) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .api-key-bar { display: flex; align-items: center; gap: 8px; }
+  .api-key-bar input {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 14px;
+    width: 300px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .api-key-bar input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249,115,22,.1); }
+  .btn-save {
+    background: linear-gradient(135deg, #f97316 0%, #ea6c09 100%);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    transition: all .2s;
+    box-shadow: 0 2px 12px rgba(249,115,22,.35);
+  }
+  .btn-save:hover { box-shadow: 0 4px 20px rgba(249,115,22,.55); transform: translateY(-1px); }
+  .quota-badge {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .quota-badge:hover { border-color: var(--accent); color: var(--text); }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    display: grid;
+    grid-template-columns: 234px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ── SIDEBAR ── */
+  nav {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 10px;
+    position: sticky;
+    top: 82px;
+    box-shadow: var(--shadow-sm);
+  }
+  .nav-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--text2);
+    text-transform: uppercase;
+    padding: 10px 12px 4px;
+    opacity: .65;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    color: var(--text2);
+    font-weight: 500;
+    font-size: 13px;
+    transition: background .15s, color .15s;
+    user-select: none;
+    position: relative;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.04); color: var(--text); }
+  .nav-item.active { background: rgba(249,115,22,.1); color: var(--accent); }
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 22%; height: 56%;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 0 2px 2px 0;
+    box-shadow: 0 0 8px rgba(249,115,22,.5);
+  }
+  .nav-icon { font-size: 15px; min-width: 20px; text-align: center; }
+
+  /* ── CONTENT ── */
+  .content { display: flex; flex-direction: column; gap: 0; }
+  .section {
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .section.active { display: flex; }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .section-subtitle { color: var(--text2); font-size: 13px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .card:hover { border-color: rgba(249,115,22,.18); box-shadow: var(--shadow); }
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 18px;
+    opacity: .7;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  label { font-size: 12px; color: var(--text2); font-weight: 600; display: block; margin-bottom: 6px; }
+  input[type=text], input[type=number], textarea, select {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 14px;
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(249,115,22,.12);
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+  select option { background: var(--surface2); }
+  input[type=file] {
+    background: rgba(255,255,255,.02);
+    border: 1px dashed rgba(249,115,22,.25);
+    border-radius: 10px;
+    padding: 20px;
+    width: 100%;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13px;
+    text-align: center;
+    transition: border-color .2s, background .2s;
+  }
+  input[type=file]:hover { background: var(--accent-dim); border-color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #f97316 0%, #ea6c09 100%);
+    color: #000;
+    box-shadow: 0 2px 14px rgba(249,115,22,.35);
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 22px rgba(249,115,22,.55);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,.04);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); }
+  .btn-danger { background: rgba(239,68,68,.12); color: var(--red); border: 1px solid rgba(239,68,68,.25); }
+  .btn-danger:hover:not(:disabled) { background: rgba(239,68,68,.2); }
+  .btn-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+
+  /* ── AUDIO PLAYER ── */
+  .audio-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .audio-wrap audio { flex: 1; height: 36px; min-width: 0; }
+  audio::-webkit-media-controls-panel { background: var(--surface2); }
+
+  /* ── VOICE GRID ── */
+  .voice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .voice-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, box-shadow .2s, transform .2s;
+  }
+  .voice-card:hover {
+    border-color: rgba(249,115,22,.4);
+    background: var(--accent-dim);
+    box-shadow: 0 4px 20px rgba(249,115,22,.12);
+    transform: translateY(-2px);
+  }
+  .voice-card.selected {
+    border-color: var(--accent);
+    background: rgba(249,115,22,.08);
+    box-shadow: 0 0 0 1px var(--accent), 0 4px 20px rgba(249,115,22,.2);
+  }
+  .voice-name { font-weight: 600; margin-bottom: 4px; font-size: 13px; }
+  .voice-meta { font-size: 11px; color: var(--text2); }
+  .voice-labels { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .btn-preview {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 8px;
+    transition: all .15s;
+  }
+  .btn-preview:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+  .btn-preview.playing { border-color: var(--green); color: var(--green); background: rgba(34,197,94,.08); }
+  .char-counter { display:flex; justify-content:space-between; margin-top:5px; font-size:11px; }
+  .char-left { color: var(--accent); font-weight: 600; }
+  .label-tag {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: var(--text2);
+  }
+
+  /* ── STATUS / LOG ── */
+  .status {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .status.visible { display: flex; }
+  .status.ok { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3); color: var(--green); }
+  .status.err { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); color: var(--red); }
+  .status.info { background: rgba(59,130,246,.1); border: 1px solid rgba(59,130,246,.3); color: var(--blue); }
+  .status.loading { background: var(--surface2); border: 1px solid var(--border); color: var(--text2); }
+
+  /* ── SUBSCRIPTION BARS ── */
+  .quota-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .quota-label { font-size: 12px; color: var(--text2); min-width: 160px; }
+  .quota-bar-wrap { flex: 1; background: var(--surface2); border-radius: 20px; height: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .quota-bar {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #f97316, #fb923c);
+    transition: width .4s;
+    box-shadow: 0 0 8px rgba(249,115,22,.4);
+  }
+  .quota-num { font-size: 12px; color: var(--text2); min-width: 90px; text-align: right; }
+
+  /* ── HISTORY ── */
+  .hist-item {
+    background: rgba(255,255,255,.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color .2s, background .2s;
+  }
+  .hist-item:hover { border-color: rgba(249,115,22,.3); background: var(--accent-dim); }
+  .hist-info { flex: 1; min-width: 0; }
+  .hist-text { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-meta { font-size: 11px; color: var(--text2); margin-top: 3px; }
+  .hist-list { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ── MODELS ── */
+  .model-card {
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    transition: border-color .2s;
+  }
+  .model-card:hover { border-color: rgba(249,115,22,.3); }
+  .model-name { font-weight: 700; font-size: 14px; }
+  .model-id { font-family: monospace; font-size: 11px; color: var(--accent); margin: 4px 0; opacity: .85; }
+  .model-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .model-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .badge {
+    background: rgba(249,115,22,.08);
+    border: 1px solid rgba(249,115,22,.2);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    color: rgba(249,115,22,.85);
+  }
+
+  /* ── TRANSCRIPT ── */
+  .transcript-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    min-height: 100px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  /* ── SLIDER LABEL ── */
+  .slider-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .slider-val { font-size: 12px; color: var(--accent); font-weight: 700; }
+
+  /* ── SPINNER ── */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+    display: inline-block;
+  }
+
+  /* ── SEARCH ── */
+  .search-row { display: flex; gap: 10px; }
+  .search-row input { flex: 1; }
+
+  /* ── CONVAI ── */
+  .chat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg {
+    padding: 8px 12px;
+    border-radius: 8px;
+    max-width: 80%;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .msg.user { background: rgba(245,166,35,.15); align-self: flex-end; }
+  .msg.agent { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
+  .msg.system { background: rgba(59,130,246,.1); align-self: center; color: var(--blue); font-size: 12px; }
+  .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
+  .chat-input-row input { flex: 1; }
+
+  /* ── GRAVADOR ── */
+  @keyframes pulse-rec { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)} 50%{box-shadow:0 0 0 8px rgba(239,68,68,0)} }
+  .btn-rec { background: var(--red); color: #fff; border: none; }
+  .btn-rec:hover { background: #dc2626; }
+  .btn-rec.recording { animation: pulse-rec 1.2s infinite; }
+  .rec-timer { font-size: 28px; font-weight: 700; color: var(--red); font-variant-numeric: tabular-nums; letter-spacing: .05em; }
+  .rec-timer.idle { color: var(--text2); }
+  .waveform-bar {
+    display: flex; align-items: center; justify-content: center; gap: 3px;
+    height: 48px; background: var(--surface2); border-radius: 8px; padding: 0 12px;
+  }
+  .waveform-bar span {
+    display: inline-block; width: 4px; border-radius: 2px;
+    background: var(--accent); min-height: 4px;
+    transition: height .1s;
+  }
+  .waveform-bar span.idle { background: var(--border); height: 4px !important; }
+  @keyframes wave1{0%,100%{height:6px}50%{height:30px}}
+  @keyframes wave2{0%,100%{height:14px}50%{height:40px}}
+  @keyframes wave3{0%,100%{height:22px}50%{height:36px}}
+  .waveform-bar.active span:nth-child(1){animation:wave1 .6s ease-in-out infinite}
+  .waveform-bar.active span:nth-child(2){animation:wave2 .5s ease-in-out infinite .05s}
+  .waveform-bar.active span:nth-child(3){animation:wave3 .7s ease-in-out infinite .1s}
+  .waveform-bar.active span:nth-child(4){animation:wave2 .5s ease-in-out infinite .15s}
+  .waveform-bar.active span:nth-child(5){animation:wave1 .6s ease-in-out infinite .2s}
+  .waveform-bar.active span:nth-child(6){animation:wave3 .7s ease-in-out infinite .25s}
+  .waveform-bar.active span:nth-child(7){animation:wave2 .5s ease-in-out infinite .1s}
+  .waveform-bar.active span:nth-child(8){animation:wave1 .6s ease-in-out infinite .05s}
+  .sample-text-box {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 18px; font-size: 15px; line-height: 1.8; color: var(--text);
+    min-height: 100px;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .container { grid-template-columns: 1fr; }
+    nav { position: static; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔊</div>
+    <span class="logo-text">ElevenLabs Playground</span>
+  </div>
+  <div class="api-key-bar">
+    <input type="password" id="apiKeyInput" placeholder="xi-api-key — cole aqui sua chave" />
+    <button class="btn-save" onclick="saveApiKey()">Salvar</button>
+    <div class="quota-badge" onclick="loadSubscription()" title="Atualizar quota">
+      <span id="quotaShort">— chars</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- SIDEBAR NAV -->
+  <nav id="sidebar">
+    <div class="nav-section-title">Principal</div>
+    <div class="nav-item active" data-section="tts" onclick="showSection('tts', this)">
+      <span class="nav-icon">🎙️</span> Text-to-Speech
+    </div>
+    <div class="nav-item" data-section="dialogue" onclick="showSection('dialogue', this)">
+      <span class="nav-icon">💬</span> Diálogo
+    </div>
+    <div class="nav-item" data-section="vc" onclick="showSection('vc', this)">
+      <span class="nav-icon">🔄</span> Voice Changer
+    </div>
+    <div class="nav-item" data-section="stt" onclick="showSection('stt', this)">
+      <span class="nav-icon">🎤</span> Speech-to-Text
+    </div>
+    <div class="nav-item" data-section="sfx" onclick="showSection('sfx', this)">
+      <span class="nav-icon">🔊</span> Sound Effects
+    </div>
+    <div class="nav-item" data-section="music" onclick="showSection('music', this)">
+      <span class="nav-icon">🎵</span> Music
+    </div>
+    <div class="nav-section-title" style="margin-top:8px">Vozes</div>
+    <div class="nav-item" data-section="voices" onclick="showSection('voices', this)">
+      <span class="nav-icon">🗣️</span> Biblioteca
+    </div>
+    <div class="nav-item" data-section="design" onclick="showSection('design', this)">
+      <span class="nav-icon">✨</span> Design de Voz
+    </div>
+    <div class="nav-item" data-section="clone" onclick="showSection('clone', this)">
+      <span class="nav-icon">🧬</span> Clone de Voz
+    </div>
+    <div class="nav-section-title" style="margin-top:8px">Avançado</div>
+    <div class="nav-item" data-section="convai" onclick="showSection('convai', this)">
+      <span class="nav-icon">🤖</span> ConvAI
+    </div>
+    <div class="nav-item" data-section="isolation" onclick="showSection('isolation', this)">
+      <span class="nav-icon">🔇</span> Audio Isolation
+    </div>
+    <div class="nav-item" data-section="history" onclick="showSection('history', this)">
+      <span class="nav-icon">📋</span> Histórico
+    </div>
+    <div class="nav-item" data-section="models" onclick="showSection('models', this)">
+      <span class="nav-icon">🧠</span> Modelos
+    </div>
+    <div class="nav-item" data-section="subscription" onclick="showSection('subscription', this)">
+      <span class="nav-icon">📊</span> Subscription
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="content">
+
+    <!-- ══ TEXT-TO-SPEECH ══ -->
+    <div class="section active" id="sec-tts">
+      <div>
+        <div class="section-title">🎙️ Text-to-Speech</div>
+        <div class="section-subtitle">Converte texto em áudio com qualquer voz</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Configuração</div>
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group">
+            <label>Voz</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <select id="ttsVoice" style="flex:1"><option value="">— carregando vozes —</option></select>
+              <button class="btn btn-secondary" style="padding:8px 10px;font-size:16px;line-height:1" onclick="previewSelectedVoice('ttsVoice',this)" title="Ouvir preview da voz selecionada">🔊</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label style="display:flex;justify-content:space-between;align-items:center">
+              Modelo
+              <span style="font-size:10px;color:var(--text2);cursor:pointer;font-weight:400" onclick="loadTTSModels(true)">🔄 recarregar</span>
+            </label>
+            <select id="ttsModel">
+              <option value="eleven_multilingual_v2">eleven_multilingual_v2 — melhor qualidade</option>
+              <option value="eleven_flash_v2_5">eleven_flash_v2_5 — Flash v2.5 (rápido)</option>
+              <option value="eleven_flash_v2">eleven_flash_v2 — Flash v2</option>
+              <option value="eleven_turbo_v2_5">eleven_turbo_v2_5 — Turbo v2.5</option>
+              <option value="eleven_turbo_v2">eleven_turbo_v2 — Turbo v2</option>
+              <option value="eleven_monolingual_v1">eleven_monolingual_v1 — English only</option>
+              <option value="eleven_multilingual_v1">eleven_multilingual_v1</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Formato de saída</label>
+          <select id="ttsFormat" autocomplete="off">
+            <option value="mp3_44100_128" selected>MP3 44.1kHz 128kbps</option>
+            <option value="mp3_44100_96">MP3 44.1kHz 96kbps</option>
+            <option value="mp3_44100_64">MP3 44.1kHz 64kbps</option>
+            <option value="mp3_22050_32">MP3 22kHz 32kbps</option>
+            <option value="ulaw_8000">µ-law 8kHz (telefonia)</option>
+          </select>
+        </div>
+
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group">
+            <div class="slider-row">
+              <label>Stability</label>
+              <span class="slider-val" id="stabVal">0.50</span>
+            </div>
+            <input type="range" id="stability" min="0" max="1" step="0.01" value="0.5"
+              oninput="document.getElementById('stabVal').textContent=parseFloat(this.value).toFixed(2)">
+          </div>
+          <div class="form-group">
+            <div class="slider-row">
+              <label>Similarity Boost</label>
+              <span class="slider-val" id="simVal">0.75</span>
+            </div>
+            <input type="range" id="similarity" min="0" max="1" step="0.01" value="0.75"
+              oninput="document.getElementById('simVal').textContent=parseFloat(this.value).toFixed(2)">
+          </div>
+          <div class="form-group">
+            <div class="slider-row">
+              <label>Style</label>
+              <span class="slider-val" id="styleVal">0.00</span>
+            </div>
+            <input type="range" id="styleExag" min="0" max="1" step="0.01" value="0"
+              oninput="document.getElementById('styleVal').textContent=parseFloat(this.value).toFixed(2)">
+          </div>
+          <div class="form-group">
+            <div class="slider-row">
+              <label>Speed</label>
+              <span class="slider-val" id="speedVal">1.00</span>
+            </div>
+            <input type="range" id="speed" min="0.7" max="1.2" step="0.05" value="1.0"
+              oninput="document.getElementById('speedVal').textContent=parseFloat(this.value).toFixed(2)">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Texto</label>
+          <textarea id="ttsText" placeholder="Digite o texto aqui... Suporta SSML: &lt;break time='1s'/&gt;" oninput="updateTTSCharCount()">Olá, este é o ElevenLabs Playground. Testando a síntese de voz.</textarea>
+          <div class="char-counter">
+            <span style="color:var(--text2)" id="ttsCharCount">66 chars</span>
+            <span class="char-left" id="ttsQuotaLeft"></span>
+          </div>
+        </div>
+
+        <div id="ttsStatus" class="status"></div>
+        <div id="ttsPlayer" style="margin-top:12px; display:none" class="audio-wrap">
+          <audio id="ttsAudio" controls></audio>
+          <button class="btn btn-secondary" onclick="downloadAudio('ttsAudio','tts_output')">⬇ Baixar</button>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="runTTS()">▶ Gerar Áudio</button>
+          <button class="btn btn-secondary" onclick="runTTSWithTimestamps()">▶ Com Timestamps</button>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;color:var(--text);font-size:13px">
+            <input type="checkbox" id="ttsStream"> Streaming
+          </label>
+        </div>
+      </div>
+
+      <div class="card" id="ttsTimestampCard" style="display:none">
+        <div class="card-title">Alinhamento de Palavras</div>
+        <div id="ttsTimestampResult" style="font-size:12px; line-height:1.8; color:var(--text2)"></div>
+      </div>
+    </div>
+
+    <!-- ══ DIALOGUE ══ -->
+    <div class="section" id="sec-dialogue">
+      <div>
+        <div class="section-title">💬 Text-to-Dialogue</div>
+        <div class="section-subtitle">Gera diálogo com múltiplos personagens/vozes</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Falas</div>
+        <div id="dialogueRows">
+          <div class="dialogue-row" style="display:flex;gap:10px;margin-bottom:10px;align-items:start">
+            <select class="dlg-voice" style="width:180px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:14px;outline:none;">
+              <option value="">— voz —</option>
+            </select>
+            <textarea class="dlg-text" placeholder="Fala do personagem..." style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:14px;outline:none;resize:vertical;min-height:60px"></textarea>
+            <button class="btn btn-danger" onclick="this.parentElement.remove()" style="padding:6px 10px;margin-top:0">✕</button>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-bottom:14px">
+          <button class="btn btn-secondary" onclick="addDialogueRow()">+ Adicionar Fala</button>
+        </div>
+        <div id="dlgStatus" class="status"></div>
+        <div id="dlgPlayer" style="margin-top:12px; display:none" class="audio-wrap">
+          <audio id="dlgAudio" controls></audio>
+          <button class="btn btn-secondary" onclick="downloadAudio('dlgAudio','dialogue_output')">⬇ Baixar</button>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="runDialogue()">▶ Gerar Diálogo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ VOICE CHANGER ══ -->
+    <div class="section" id="sec-vc">
+      <div>
+        <div class="section-title">🔄 Voice Changer</div>
+        <div class="section-subtitle">Converte um áudio para outra voz</div>
+      </div>
+      <div class="card">
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group">
+            <label>Áudio de entrada (MP3/WAV)</label>
+            <input type="file" id="vcFile" accept="audio/*">
+          </div>
+          <div class="form-group">
+            <label>Voz alvo</label>
+            <select id="vcVoice"><option value="">— selecione —</option></select>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group">
+            <div class="slider-row">
+              <label>Stability</label>
+              <span class="slider-val" id="vcStabVal">0.50</span>
+            </div>
+            <input type="range" id="vcStability" min="0" max="1" step="0.01" value="0.5"
+              oninput="document.getElementById('vcStabVal').textContent=parseFloat(this.value).toFixed(2)">
+          </div>
+          <div class="form-group">
+            <div class="slider-row">
+              <label>Similarity Boost</label>
+              <span class="slider-val" id="vcSimVal">0.75</span>
+            </div>
+            <input type="range" id="vcSimilarity" min="0" max="1" step="0.01" value="0.75"
+              oninput="document.getElementById('vcSimVal').textContent=parseFloat(this.value).toFixed(2)">
+          </div>
+        </div>
+        <div id="vcStatus" class="status"></div>
+        <div id="vcPlayer" style="margin-top:12px; display:none" class="audio-wrap">
+          <audio id="vcAudio" controls></audio>
+          <button class="btn btn-secondary" onclick="downloadAudio('vcAudio','voice_changed')">⬇ Baixar</button>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="runVC()">▶ Converter Voz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SPEECH-TO-TEXT ══ -->
+    <div class="section" id="sec-stt">
+      <div>
+        <div class="section-title">🎤 Speech-to-Text</div>
+        <div class="section-subtitle">Transcreve áudio com timestamps por palavra</div>
+      </div>
+      <div class="card">
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group">
+            <label>Áudio de entrada (MP3/WAV/M4A/FLAC)</label>
+            <input type="file" id="sttFile" accept="audio/*,video/*">
+          </div>
+          <div class="form-group">
+            <label>Idioma (auto-detect se vazio)</label>
+            <select id="sttLang">
+              <option value="">Auto-detect</option>
+              <option value="pt">Português</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="ja">日本語</option>
+              <option value="zh">中文</option>
+              <option value="ko">한국어</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Modelo</label>
+          <select id="sttModel">
+            <option value="scribe_v1">scribe_v1 (multilingual)</option>
+            <option value="scribe_v1_experimental">scribe_v1_experimental</option>
+          </select>
+        </div>
+        <div id="sttStatus" class="status"></div>
+        <div id="sttResult" style="margin-top:14px; display:none">
+          <label>Transcrição</label>
+          <div class="transcript-box" id="sttText"></div>
+          <div style="margin-top:10px; display:flex; gap:10px">
+            <button class="btn btn-secondary" onclick="copyText('sttText')">📋 Copiar</button>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="runSTT()">▶ Transcrever</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SOUND EFFECTS ══ -->
+    <div class="section" id="sec-sfx">
+      <div>
+        <div class="section-title">🔊 Sound Effects</div>
+        <div class="section-subtitle">Gera efeitos sonoros a partir de texto (prompt)</div>
+      </div>
+      <div class="card">
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Prompt de efeito sonoro</label>
+          <input type="text" id="sfxPrompt" placeholder="Ex: Espada cortando o ar, trovão distante, motor de foguete..." value="Espada cortando o ar com eco metálico">
+        </div>
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group">
+            <div class="slider-row">
+              <label>Duração (segundos)</label>
+              <span class="slider-val" id="sfxDurVal">3.0</span>
+            </div>
+            <input type="range" id="sfxDuration" min="0.5" max="22" step="0.5" value="3"
+              oninput="document.getElementById('sfxDurVal').textContent=parseFloat(this.value).toFixed(1)">
+          </div>
+          <div class="form-group">
+            <div class="slider-row">
+              <label>Prompt Influence</label>
+              <span class="slider-val" id="sfxInflVal">0.30</span>
+            </div>
+            <input type="range" id="sfxInfluence" min="0" max="1" step="0.05" value="0.3"
+              oninput="document.getElementById('sfxInflVal').textContent=parseFloat(this.value).toFixed(2)">
+          </div>
+        </div>
+        <div id="sfxStatus" class="status"></div>
+        <div id="sfxPlayer" style="margin-top:12px; display:none" class="audio-wrap">
+          <audio id="sfxAudio" controls></audio>
+          <button class="btn btn-secondary" onclick="downloadAudio('sfxAudio','sfx_output')">⬇ Baixar</button>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="runSFX()">▶ Gerar SFX</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MUSIC ══ -->
+    <div class="section" id="sec-music">
+      <div>
+        <div class="section-title">🎵 Music Generation</div>
+        <div class="section-subtitle">Gera músicas originais a partir de um prompt</div>
+      </div>
+      <div class="card">
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Prompt musical</label>
+          <textarea id="musicPrompt" placeholder="Ex: Trilha épica orquestral para batalha, estilo Hans Zimmer, tempo rápido com percussão pesada...">Trilha épica orquestral para batalha, instrumentos de cordas tensas, percussão pesada, estilo cinematográfico</textarea>
+        </div>
+        <div id="musicStatus" class="status"></div>
+        <div id="musicPlayer" style="margin-top:12px; display:none" class="audio-wrap">
+          <audio id="musicAudio" controls></audio>
+          <button class="btn btn-secondary" onclick="downloadAudio('musicAudio','music_output')">⬇ Baixar</button>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="runMusic()">▶ Gerar Música</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ VOICE LIBRARY ══ -->
+    <div class="section" id="sec-voices">
+      <div>
+        <div class="section-title">🗣️ Biblioteca de Vozes</div>
+        <div class="section-subtitle">Suas vozes e vozes compartilhadas da comunidade</div>
+      </div>
+      <div class="card">
+        <div class="search-row" style="margin-bottom:14px">
+          <input type="text" id="voiceSearch" placeholder="Buscar por nome...">
+          <select id="voiceFilter" style="width:160px">
+            <option value="all">Todas</option>
+            <option value="premade">Premade</option>
+            <option value="cloned">Clonadas</option>
+            <option value="designed">Desenhadas</option>
+          </select>
+          <button class="btn btn-secondary" onclick="loadVoices()">🔄 Atualizar</button>
+        </div>
+        <div id="voiceStatus" class="status"></div>
+        <div id="voiceGrid" class="voice-grid"></div>
+      </div>
+      <div class="card" id="voiceDetailCard" style="display:none">
+        <div class="card-title">Voz Selecionada</div>
+        <div id="voiceDetail"></div>
+      </div>
+    </div>
+
+    <!-- ══ VOICE DESIGN ══ -->
+    <div class="section" id="sec-design">
+      <div>
+        <div class="section-title">✨ Design de Voz</div>
+        <div class="section-subtitle">Cria uma nova voz a partir de uma descrição em texto</div>
+      </div>
+      <div class="card">
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Descrição da voz</label>
+          <textarea id="vdDesc" placeholder="Ex: Homem de meia idade, voz grave e levemente rouca, sotaque carioca, tom autoritário mas amigável...">Mulher jovem com voz suave e expressiva, sotaque neutro brasileiro, tom caloroso e confiável para narrações</textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Texto de preview</label>
+          <input type="text" id="vdText" value="Olá, esta é minha nova voz criada com IA. Como você está?">
+        </div>
+        <div id="vdStatus" class="status"></div>
+        <div id="vdPreviews" style="margin-top:14px"></div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="runVoiceDesign()">✨ Gerar Previews</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ VOICE CLONE ══ -->
+    <div class="section" id="sec-clone">
+      <div>
+        <div class="section-title">🧬 Clone de Voz</div>
+        <div class="section-subtitle">Clona sua voz a partir de amostras de áudio (Instant Voice Cloning)</div>
+      </div>
+      <!-- GRAVADOR -->
+      <div class="card">
+        <div class="card-title">🎙️ Gravar agora</div>
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <label style="margin:0">Texto sugerido para leitura</label>
+            <button class="btn btn-secondary" style="padding:5px 12px;font-size:12px" onclick="nextSampleText()">🎲 Outro texto</button>
+          </div>
+          <div class="sample-text-box" id="sampleTextBox"></div>
+          <div style="font-size:11px;color:var(--text2);margin-top:6px">Leia em voz alta, de forma natural. Tente variar um pouco o tom e a velocidade.</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap">
+          <div class="rec-timer idle" id="recTimer">00:00</div>
+          <div class="waveform-bar" id="waveformBar">
+            <span class="idle"></span><span class="idle"></span><span class="idle"></span>
+            <span class="idle"></span><span class="idle"></span><span class="idle"></span>
+            <span class="idle"></span><span class="idle"></span>
+          </div>
+        </div>
+
+        <div id="recPlayer" style="display:none;margin-bottom:12px" class="audio-wrap">
+          <audio id="recAudio" controls style="flex:1;height:36px"></audio>
+          <span style="font-size:12px;color:var(--green)">✓ Gravação pronta</span>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-rec" id="recBtn" onclick="toggleRecording()">🎙 Iniciar Gravação</button>
+          <button class="btn btn-secondary" id="recUseBtn" style="display:none" onclick="useRecording()">✓ Adicionar ao Clone</button>
+        </div>
+        <div id="recAddedStatus" style="font-size:12px;color:var(--green);margin-top:8px;display:none">✓ Gravação adicionada! Preencha o nome abaixo e clique em Clonar Voz.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Dicas para melhor resultado</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.8;margin-bottom:4px">
+          🎙️ <b>1–5 minutos</b> de áudio limpo no total &nbsp;·&nbsp;
+          🔇 <b>Sem ruído</b> de fundo, música ou eco &nbsp;·&nbsp;
+          📝 <b>Leitura natural</b>, sem pausas longas &nbsp;·&nbsp;
+          🗂️ Pode enviar <b>múltiplos arquivos</b> MP3/WAV/M4A
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Configuração</div>
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group">
+            <label>Nome da voz</label>
+            <input type="text" id="cloneName" placeholder="Ex: Minha Voz, Narrador Principal...">
+          </div>
+          <div class="form-group">
+            <label>Descrição (opcional)</label>
+            <input type="text" id="cloneDesc" placeholder="Ex: Voz masculina grave, sotaque carioca">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Arquivos de áudio (MP3, WAV, M4A, FLAC — múltiplos aceitos)</label>
+          <input type="file" id="cloneFiles" accept="audio/*" multiple>
+          <div style="font-size:11px;color:var(--text2);margin-top:6px" id="cloneFileInfo">Nenhum arquivo selecionado</div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Labels (opcional, separados por vírgula)</label>
+          <input type="text" id="cloneLabels" placeholder="Ex: masculino, grave, carioca, narração">
+        </div>
+        <div id="cloneStatus" class="status"></div>
+        <div id="cloneResult" style="display:none;margin-top:14px;background:var(--surface2);border:1px solid var(--green);border-radius:8px;padding:14px">
+          <div style="color:var(--green);font-weight:700;margin-bottom:8px">✓ Voz clonada com sucesso!</div>
+          <div style="font-size:13px;margin-bottom:4px">Nome: <b id="cloneResultName"></b></div>
+          <div style="font-size:13px;margin-bottom:12px">ID: <code style="color:var(--accent)" id="cloneResultId"></code></div>
+          <button class="btn btn-primary" onclick="useClonedVoice()">Usar no TTS agora</button>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="runVoiceClone()">🧬 Clonar Voz</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Vozes clonadas existentes</div>
+        <div id="clonedVoicesList" style="display:flex;flex-direction:column;gap:8px">
+          <div style="color:var(--text2);font-size:13px">Clique em Carregar para ver suas vozes clonadas</div>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-secondary" onclick="loadClonedVoices()">🔄 Carregar minhas vozes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CONVAI ══ -->
+    <div class="section" id="sec-convai">
+      <div>
+        <div class="section-title">🤖 ConvAI — Agentes</div>
+        <div class="section-subtitle">Conversação em tempo real via WebSocket</div>
+      </div>
+      <div class="card">
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group">
+            <label>Agent ID</label>
+            <input type="text" id="convaiAgentId" placeholder="agent_01xxxx...">
+          </div>
+          <div class="form-group">
+            <label>Voz (para respostas TTS)</label>
+            <select id="convaiVoice"><option value="">— padrão do agente —</option></select>
+          </div>
+        </div>
+        <div id="chatBox" class="chat-box">
+          <div class="msg system">Digite um Agent ID e clique em Conectar para iniciar</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="convaiInput" placeholder="Mensagem de texto..." onkeydown="if(event.key==='Enter')sendConvaiMsg()">
+          <button class="btn btn-primary" onclick="sendConvaiMsg()" id="convaiSendBtn" disabled>Enviar</button>
+          <button class="btn btn-secondary" onclick="toggleConvai()" id="convaiConnBtn">🔗 Conectar</button>
+        </div>
+        <div style="margin-top:10px; font-size:11px; color:var(--text2)">
+          ℹ️ Conexão via WebSocket em tempo real. Requer Agent ID do seu workspace ElevenLabs.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Listar Agentes</div>
+        <div id="agentsList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-secondary" onclick="loadAgents()">🔄 Carregar Agentes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ AUDIO ISOLATION ══ -->
+    <div class="section" id="sec-isolation">
+      <div>
+        <div class="section-title">🔇 Audio Isolation</div>
+        <div class="section-subtitle">Remove ruído de fundo, isola a voz</div>
+      </div>
+      <div class="card">
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Áudio de entrada (MP3/WAV)</label>
+          <input type="file" id="isoFile" accept="audio/*">
+        </div>
+        <div id="isoStatus" class="status"></div>
+        <div id="isoPlayer" style="margin-top:12px; display:none" class="audio-wrap">
+          <audio id="isoAudio" controls></audio>
+          <button class="btn btn-secondary" onclick="downloadAudio('isoAudio','isolated_audio')">⬇ Baixar</button>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="runIsolation()">▶ Isolar Voz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ HISTORY ══ -->
+    <div class="section" id="sec-history">
+      <div>
+        <div class="section-title">📋 Histórico</div>
+        <div class="section-subtitle">Suas últimas gerações de áudio</div>
+      </div>
+      <div class="card">
+        <div class="btn-row" style="margin-bottom:14px">
+          <button class="btn btn-secondary" onclick="loadHistory()">🔄 Carregar</button>
+        </div>
+        <div id="histStatus" class="status"></div>
+        <div id="histList" class="hist-list"></div>
+      </div>
+    </div>
+
+    <!-- ══ MODELS ══ -->
+    <div class="section" id="sec-models">
+      <div>
+        <div class="section-title">🧠 Modelos</div>
+        <div class="section-subtitle">Modelos disponíveis na sua conta</div>
+      </div>
+      <div class="card">
+        <div class="btn-row" style="margin-bottom:14px">
+          <button class="btn btn-secondary" onclick="loadModels()">🔄 Carregar</button>
+        </div>
+        <div id="modelsStatus" class="status"></div>
+        <div id="modelsList" style="display:grid;gap:12px"></div>
+      </div>
+    </div>
+
+    <!-- ══ SUBSCRIPTION ══ -->
+    <div class="section" id="sec-subscription">
+      <div>
+        <div class="section-title">📊 Subscription</div>
+        <div class="section-subtitle">Quota e detalhes do plano</div>
+      </div>
+      <div class="card">
+        <div class="btn-row" style="margin-bottom:16px">
+          <button class="btn btn-secondary" onclick="loadSubscription()">🔄 Atualizar</button>
+        </div>
+        <div id="subStatus" class="status"></div>
+        <div id="subInfo"></div>
+      </div>
+    </div>
+
+  </div><!-- .content -->
+</div><!-- .container -->
+
+<script>
+const BASE = 'https://api.elevenlabs.io';
+let voices = [];
+let ws = null;
+let _previewAudio = null;
+let _quotaRemaining = null;
+
+// ── UTILS ──────────────────────────────────────────
+function getKey() {
+  return document.getElementById('apiKeyInput').value.trim() || localStorage.getItem('el_key') || '';
+}
+function saveApiKey() {
+  const k = document.getElementById('apiKeyInput').value.trim();
+  if (k) {
+    localStorage.setItem('el_key', k);
+    setStatus('apiSaveStatus', 'ok', '✓ Chave salva');
+    loadVoices();
+    loadSubscription();
+    loadTTSModels();
+  }
+}
+function headers(isJson=true) {
+  const h = { 'xi-api-key': getKey() };
+  if (isJson) h['Content-Type'] = 'application/json';
+  return h;
+}
+function setStatus(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'status visible ' + type;
+  el.innerHTML = (type === 'loading' ? '<span class="spinner"></span>' : '') + msg;
+}
+function hideStatus(id) {
+  const el = document.getElementById(id);
+  if (el) el.className = 'status';
+}
+function audioBlob(data, mimeType, audioId, playerId) {
+  const blob = new Blob([data], {type: mimeType || 'audio/mpeg'});
+  const url = URL.createObjectURL(blob);
+  const audio = document.getElementById(audioId);
+  audio.src = url;
+  document.getElementById(playerId).style.display = 'flex';
+  audio.play();
+  return url;
+}
+function downloadAudio(audioId, name) {
+  const a = document.createElement('a');
+  a.href = document.getElementById(audioId).src;
+  a.download = name + '.mp3';
+  a.click();
+}
+function copyText(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+}
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  el.classList.add('active');
+}
+function populateVoiceSelects() {
+  const selects = ['ttsVoice','vcVoice','convaiVoice'];
+  selects.forEach(sid => {
+    const sel = document.getElementById(sid);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">— selecione —</option>';
+    voices.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.voice_id;
+      opt.textContent = v.name;
+      sel.appendChild(opt);
+    });
+    if (cur) sel.value = cur;
+  });
+  // Dialogue rows
+  document.querySelectorAll('.dlg-voice').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">— voz —</option>';
+    voices.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.voice_id;
+      opt.textContent = v.name;
+      sel.appendChild(opt);
+    });
+    if (cur) sel.value = cur;
+  });
+}
+
+// ── VOICE PREVIEW ─────────────────────────────────
+function previewVoiceUrl(url, btn) {
+  if (_previewAudio && !_previewAudio.paused) {
+    _previewAudio.pause();
+    document.querySelectorAll('.btn-preview.playing,.btn.playing').forEach(b => {
+      b.classList.remove('playing');
+      b.textContent = b.dataset.orig || '🔊 Ouvir Preview';
+    });
+    if (btn.dataset.activeUrl === url) { _previewAudio = null; return; }
+  }
+  if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+  btn.dataset.activeUrl = url;
+  btn.classList.add('playing');
+  btn.textContent = '⏸ Parar';
+  _previewAudio = new Audio(url);
+  _previewAudio.play().catch(() => {
+    btn.classList.remove('playing');
+    btn.textContent = btn.dataset.orig;
+  });
+  _previewAudio.onended = () => {
+    btn.classList.remove('playing');
+    btn.textContent = btn.dataset.orig;
+    _previewAudio = null;
+  };
+}
+function previewSelectedVoice(selectId, btn) {
+  const vid = document.getElementById(selectId).value;
+  const v = voices.find(x => x.voice_id === vid);
+  if (!v || !v.preview_url) { btn.style.opacity='.4'; setTimeout(()=>btn.style.opacity='',600); return; }
+  previewVoiceUrl(v.preview_url, btn);
+}
+
+// ── CHAR COUNTER ───────────────────────────────────
+function updateTTSCharCount() {
+  const len = document.getElementById('ttsText').value.length;
+  const el = document.getElementById('ttsCharCount');
+  if (el) el.textContent = len.toLocaleString('pt-BR') + ' chars';
+  updateTTSQuotaLeft(len);
+}
+function updateTTSQuotaLeft(len) {
+  const el = document.getElementById('ttsQuotaLeft');
+  if (!el || _quotaRemaining === null) return;
+  const rem = _quotaRemaining - len;
+  if (rem < 0) el.textContent = `⚠ ${Math.abs(rem).toLocaleString('pt-BR')} acima da quota`;
+  else el.textContent = `${rem.toLocaleString('pt-BR')} restantes na quota`;
+  el.style.color = rem < 500 ? 'var(--red)' : rem < 2000 ? '#f59e0b' : 'var(--accent)';
+}
+
+// ── TTS MODELS DINÂMICO ────────────────────────────
+async function loadTTSModels(force) {
+  if (!getKey() && !force) return;
+  try {
+    const r = await fetch(`${BASE}/v1/models`, {headers: headers()});
+    if (!r.ok) return;
+    const models = await r.json();
+    const ttsModels = (models || []).filter(m => m.can_do_text_to_speech);
+    if (!ttsModels.length) return;
+    const sel = document.getElementById('ttsModel');
+    const cur = sel.value;
+    sel.innerHTML = ttsModels.map(m =>
+      `<option value="${m.model_id}">${m.model_id}${m.name ? ' — ' + m.name : ''}</option>`
+    ).join('');
+    if (cur) sel.value = cur;
+    if (!sel.value && ttsModels.length) sel.value = ttsModels[0].model_id;
+  } catch(e) {}
+}
+
+// ── INIT ──────────────────────────────────────────
+window.addEventListener('load', () => {
+  document.getElementById('ttsFormat').value = 'mp3_44100_128';
+  document.getElementById('sampleTextBox').textContent = SAMPLE_TEXTS[0];
+  updateTTSCharCount();
+  const saved = localStorage.getItem('el_key');
+  if (saved) {
+    document.getElementById('apiKeyInput').value = saved;
+    loadVoices();
+    loadSubscription();
+    loadTTSModels();
+  }
+});
+
+// ── SUBSCRIPTION ──────────────────────────────────
+async function loadSubscription() {
+  if (!getKey()) return;
+  try {
+    const r = await fetch(`${BASE}/v1/user/subscription`, {headers: headers()});
+    if (!r.ok) { setStatus('subStatus','err',`Erro ${r.status}`); return; }
+    const d = await r.json();
+    // Update badge
+    const used = d.character_count ?? 0;
+    const lim  = d.character_limit ?? 0;
+    const pct  = lim > 0 ? Math.round(used/lim*100) : 0;
+    _quotaRemaining = lim - used;
+    updateTTSCharCount();
+    const tier = d.tier || 'free';
+    document.getElementById('quotaShort').textContent =
+      `${tier} · ${(lim-used).toLocaleString('pt-BR')} restantes`;
+    // Full display
+    document.getElementById('subInfo').innerHTML = `
+      <div style="margin-bottom:16px">
+        <div style="font-size:18px;font-weight:700;margin-bottom:4px">${d.tier || 'free'}</div>
+        <div style="font-size:12px;color:var(--text2)">Plano atual</div>
+      </div>
+      <div class="quota-row">
+        <div class="quota-label">Caracteres TTS</div>
+        <div class="quota-bar-wrap"><div class="quota-bar" style="width:${pct}%"></div></div>
+        <div class="quota-num">${used.toLocaleString()} / ${lim.toLocaleString()}</div>
+      </div>
+      ${d.voice_limit != null ? `
+      <div class="quota-row">
+        <div class="quota-label">Vozes clonadas</div>
+        <div class="quota-bar-wrap"><div class="quota-bar" style="width:${Math.min(100,(d.voice_count||0)/d.voice_limit*100)}%;background:var(--blue)"></div></div>
+        <div class="quota-num">${d.voice_count||0} / ${d.voice_limit}</div>
+      </div>` : ''}
+      <div style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
+        ${Object.entries({
+          'Pro Voices': d.can_use_pro_voices ?? '—',
+          'Instant Cloning': d.can_use_instant_voice_cloning ?? '—',
+          'Pro Cloning': d.can_use_professional_voice_cloning ?? '—',
+          'Credits': d.professional_voice_cloning_credits_remaining ?? '—',
+        }).map(([k,v])=>`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:4px">${k}</div>
+          <div style="font-weight:600">${typeof v === 'boolean' ? (v?'✓ Sim':'✗ Não') : v}</div>
+        </div>`).join('')}
+      </div>
+    `;
+    hideStatus('subStatus');
+  } catch(e) { setStatus('subStatus','err','Erro de rede: '+e.message); }
+}
+
+// ── VOICES ────────────────────────────────────────
+async function loadVoices() {
+  if (!getKey()) return;
+  setStatus('voiceStatus','loading','Carregando vozes...');
+  try {
+    const r = await fetch(`${BASE}/v1/voices`, {headers: headers()});
+    if (!r.ok) { setStatus('voiceStatus','err',`Erro ${r.status}: ${(await r.json()).detail?.message||''}`); return; }
+    const d = await r.json();
+    voices = d.voices || [];
+    populateVoiceSelects();
+    renderVoiceGrid(voices);
+    hideStatus('voiceStatus');
+  } catch(e) { setStatus('voiceStatus','err','Erro de rede: '+e.message); }
+}
+function renderVoiceGrid(list) {
+  const filter = document.getElementById('voiceFilter')?.value || 'all';
+  const search = (document.getElementById('voiceSearch')?.value || '').toLowerCase();
+  const filtered = list.filter(v => {
+    const matchSearch = !search || v.name.toLowerCase().includes(search);
+    const matchFilter = filter === 'all' || v.category === filter;
+    return matchSearch && matchFilter;
+  });
+  const grid = document.getElementById('voiceGrid');
+  if (!grid) return;
+  grid.innerHTML = filtered.length === 0 ? '<div style="color:var(--text2);font-size:13px">Nenhuma voz encontrada</div>' :
+    filtered.map(v => `
+      <div class="voice-card" onclick="selectVoice('${v.voice_id}')">
+        <div class="voice-name">${v.name}</div>
+        <div class="voice-meta">${v.category || ''}</div>
+        <div class="voice-labels">
+          ${(v.labels ? Object.values(v.labels).slice(0,3) : []).map(l=>`<span class="label-tag">${l}</span>`).join('')}
+        </div>
+        ${v.preview_url ? `<button class="btn-preview" onclick="event.stopPropagation();previewVoiceUrl('${v.preview_url.replace(/'/g,"\\'")}',this)">▶ Ouvir Preview</button>` : ''}
+      </div>`).join('');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('voiceSearch')?.addEventListener('input', () => renderVoiceGrid(voices));
+  document.getElementById('voiceFilter')?.addEventListener('change', () => renderVoiceGrid(voices));
+});
+function selectVoice(id) {
+  document.querySelectorAll('.voice-card').forEach(c => c.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  const v = voices.find(x => x.voice_id === id);
+  if (!v) return;
+  document.getElementById('ttsVoice').value = id;
+  const card = document.getElementById('voiceDetailCard');
+  card.style.display = 'block';
+  const previewUrl = v.preview_url ? v.preview_url.replace(/'/g,"\\'") : '';
+  document.getElementById('voiceDetail').innerHTML = `
+    <div style="display:flex;gap:16px;align-items:start;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">${v.name}</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px">ID: <code style="color:var(--accent)">${v.voice_id}</code> · ${v.category}</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:12px">${v.description || ''}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${previewUrl ? `<button class="btn btn-secondary" onclick="previewVoiceUrl('${previewUrl}',this)">🔊 Ouvir Preview</button>` : ''}
+          <button class="btn btn-primary" onclick="document.getElementById('ttsVoice').value='${v.voice_id}';showSection('tts',document.querySelector('[data-section=tts]'))">Usar no TTS</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── TTS ────────────────────────────────────────────
+async function runTTS() {
+  const voiceId = document.getElementById('ttsVoice').value;
+  const text = document.getElementById('ttsText').value.trim();
+  if (!voiceId) { setStatus('ttsStatus','err','Selecione uma voz'); return; }
+  if (!text) { setStatus('ttsStatus','err','Digite um texto'); return; }
+  setStatus('ttsStatus','loading','Gerando áudio...');
+  const streaming = document.getElementById('ttsStream').checked;
+  const ep = streaming
+    ? `${BASE}/v1/text-to-speech/${voiceId}/stream`
+    : `${BASE}/v1/text-to-speech/${voiceId}`;
+  const formatSel = document.getElementById('ttsFormat');
+  const safeFormats = ['mp3_44100_128','mp3_44100_96','mp3_44100_64','mp3_22050_32','ulaw_8000'];
+  if (!safeFormats.includes(formatSel.value)) formatSel.value = 'mp3_44100_128';
+  const outputFormat = formatSel.value;
+  try {
+    const r = await fetch(ep + `?output_format=${outputFormat}`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({
+        text,
+        model_id: document.getElementById('ttsModel').value,
+        voice_settings: {
+          stability: parseFloat(document.getElementById('stability').value),
+          similarity_boost: parseFloat(document.getElementById('similarity').value),
+          style: parseFloat(document.getElementById('styleExag').value),
+          use_speaker_boost: true,
+          speed: parseFloat(document.getElementById('speed').value),
+        }
+      })
+    });
+    if (!r.ok) {
+      const err = await r.json();
+      setStatus('ttsStatus','err',`Erro ${r.status}: ${err.detail?.message||JSON.stringify(err)}`);
+      return;
+    }
+    const data = await r.arrayBuffer();
+    audioBlob(data, 'audio/mpeg', 'ttsAudio', 'ttsPlayer');
+    setStatus('ttsStatus','ok',`✓ Áudio gerado (${(data.byteLength/1024).toFixed(1)} KB)`);
+  } catch(e) { setStatus('ttsStatus','err','Erro: '+e.message); }
+}
+async function runTTSWithTimestamps() {
+  const voiceId = document.getElementById('ttsVoice').value;
+  const text = document.getElementById('ttsText').value.trim();
+  if (!voiceId || !text) { setStatus('ttsStatus','err','Selecione voz e texto'); return; }
+  setStatus('ttsStatus','loading','Gerando áudio com timestamps...');
+  try {
+    const r = await fetch(`${BASE}/v1/text-to-speech/${voiceId}/with-timestamps`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({
+        text,
+        model_id: document.getElementById('ttsModel').value,
+        voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+      })
+    });
+    if (!r.ok) { const e = await r.json(); setStatus('ttsStatus','err',`Erro ${r.status}: ${e.detail?.message||''}`); return; }
+    const d = await r.json();
+    const audio = Uint8Array.from(atob(d.audio_base64), c => c.charCodeAt(0));
+    audioBlob(audio.buffer, 'audio/mpeg', 'ttsAudio', 'ttsPlayer');
+    setStatus('ttsStatus','ok','✓ Áudio gerado com alinhamento');
+    const tsCard = document.getElementById('ttsTimestampCard');
+    tsCard.style.display = 'block';
+    if (d.alignment) {
+      const chars = d.alignment.characters || [];
+      const starts = d.alignment.character_start_times_seconds || [];
+      let html = '';
+      chars.forEach((c,i) => {
+        const t = starts[i] != null ? starts[i].toFixed(2) : '';
+        html += `<span title="${t}s" style="cursor:default;padding:1px 1px;border-radius:2px;transition:background .1s"
+          onmouseover="this.style.background='rgba(245,166,35,.2)'"
+          onmouseout="this.style.background=''">${c === ' ' ? '&nbsp;' : c}</span>`;
+      });
+      document.getElementById('ttsTimestampResult').innerHTML = html;
+    }
+  } catch(e) { setStatus('ttsStatus','err','Erro: '+e.message); }
+}
+
+// ── DIALOGUE ──────────────────────────────────────
+function addDialogueRow() {
+  const row = document.createElement('div');
+  row.className = 'dialogue-row';
+  row.style.cssText = 'display:flex;gap:10px;margin-bottom:10px;align-items:start';
+  row.innerHTML = `
+    <select class="dlg-voice" style="width:180px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:14px;outline:none;">
+      <option value="">— voz —</option>
+      ${voices.map(v=>`<option value="${v.voice_id}">${v.name}</option>`).join('')}
+    </select>
+    <textarea class="dlg-text" placeholder="Fala..." style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:14px;outline:none;resize:vertical;min-height:60px"></textarea>
+    <button class="btn btn-danger" onclick="this.parentElement.remove()" style="padding:6px 10px">✕</button>`;
+  document.getElementById('dialogueRows').appendChild(row);
+}
+async function runDialogue() {
+  const rows = document.querySelectorAll('.dialogue-row');
+  const inputs = [];
+  rows.forEach(r => {
+    const vid = r.querySelector('.dlg-voice').value;
+    const txt = r.querySelector('.dlg-text').value.trim();
+    if (vid && txt) inputs.push({voice_id: vid, text: txt});
+  });
+  if (inputs.length < 1) { setStatus('dlgStatus','err','Adicione ao menos uma fala com voz e texto'); return; }
+  setStatus('dlgStatus','loading','Gerando diálogo...');
+  try {
+    const r = await fetch(`${BASE}/v1/text-to-dialogue`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({inputs})
+    });
+    if (!r.ok) { const e=await r.json(); setStatus('dlgStatus','err',`Erro ${r.status}: ${e.detail?.message||''}`); return; }
+    const data = await r.arrayBuffer();
+    audioBlob(data,'audio/mpeg','dlgAudio','dlgPlayer');
+    setStatus('dlgStatus','ok','✓ Diálogo gerado');
+  } catch(e) { setStatus('dlgStatus','err','Erro: '+e.message); }
+}
+
+// ── VOICE CHANGER ──────────────────────────────────
+async function runVC() {
+  const voiceId = document.getElementById('vcVoice').value;
+  const file = document.getElementById('vcFile').files[0];
+  if (!voiceId) { setStatus('vcStatus','err','Selecione a voz alvo'); return; }
+  if (!file) { setStatus('vcStatus','err','Selecione um arquivo de áudio'); return; }
+  setStatus('vcStatus','loading','Convertendo voz...');
+  const fd = new FormData();
+  fd.append('audio', file);
+  fd.append('voice_settings', JSON.stringify({
+    stability: parseFloat(document.getElementById('vcStability').value),
+    similarity_boost: parseFloat(document.getElementById('vcSimilarity').value),
+  }));
+  try {
+    const r = await fetch(`${BASE}/v1/voice-changer/${voiceId}`, {
+      method: 'POST',
+      headers: {'xi-api-key': getKey()},
+      body: fd,
+    });
+    if (!r.ok) { const e=await r.json(); setStatus('vcStatus','err',`Erro ${r.status}: ${e.detail?.message||''}`); return; }
+    const data = await r.arrayBuffer();
+    audioBlob(data,'audio/mpeg','vcAudio','vcPlayer');
+    setStatus('vcStatus','ok','✓ Voz convertida');
+  } catch(e) { setStatus('vcStatus','err','Erro: '+e.message); }
+}
+
+// ── STT ────────────────────────────────────────────
+async function runSTT() {
+  const file = document.getElementById('sttFile').files[0];
+  if (!file) { setStatus('sttStatus','err','Selecione um arquivo de áudio'); return; }
+  setStatus('sttStatus','loading','Transcrevendo...');
+  const fd = new FormData();
+  fd.append('audio', file);
+  const lang = document.getElementById('sttLang').value;
+  if (lang) fd.append('language_code', lang);
+  fd.append('model_id', document.getElementById('sttModel').value);
+  fd.append('timestamps_granularity', 'word');
+  try {
+    const r = await fetch(`${BASE}/v1/speech-to-text`, {
+      method: 'POST',
+      headers: {'xi-api-key': getKey()},
+      body: fd,
+    });
+    if (!r.ok) { const e=await r.json(); setStatus('sttStatus','err',`Erro ${r.status}: ${e.detail?.message||''}`); return; }
+    const d = await r.json();
+    document.getElementById('sttText').textContent = d.text || '';
+    document.getElementById('sttResult').style.display = 'block';
+    setStatus('sttStatus','ok',`✓ Transcrito (${d.language_code||''}) · ${d.words?.length||0} palavras`);
+  } catch(e) { setStatus('sttStatus','err','Erro: '+e.message); }
+}
+
+// ── SFX ────────────────────────────────────────────
+async function runSFX() {
+  const prompt = document.getElementById('sfxPrompt').value.trim();
+  if (!prompt) { setStatus('sfxStatus','err','Digite um prompt'); return; }
+  setStatus('sfxStatus','loading','Gerando efeito sonoro...');
+  try {
+    const r = await fetch(`${BASE}/v1/sound-generation`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({
+        text: prompt,
+        duration_seconds: parseFloat(document.getElementById('sfxDuration').value),
+        prompt_influence: parseFloat(document.getElementById('sfxInfluence').value),
+      })
+    });
+    if (!r.ok) { const e=await r.json(); setStatus('sfxStatus','err',`Erro ${r.status}: ${e.detail?.message||''}`); return; }
+    const data = await r.arrayBuffer();
+    audioBlob(data,'audio/mpeg','sfxAudio','sfxPlayer');
+    setStatus('sfxStatus','ok',`✓ SFX gerado (${(data.byteLength/1024).toFixed(1)} KB)`);
+  } catch(e) { setStatus('sfxStatus','err','Erro: '+e.message); }
+}
+
+// ── MUSIC ──────────────────────────────────────────
+async function runMusic() {
+  const prompt = document.getElementById('musicPrompt').value.trim();
+  if (!prompt) { setStatus('musicStatus','err','Digite um prompt'); return; }
+  setStatus('musicStatus','loading','Gerando música (pode demorar ~30s)...');
+  try {
+    const r = await fetch(`${BASE}/v1/music`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({prompt})
+    });
+    if (!r.ok) { const e=await r.json(); setStatus('musicStatus','err',`Erro ${r.status}: ${e.detail?.message||''}`); return; }
+    const data = await r.arrayBuffer();
+    audioBlob(data,'audio/mpeg','musicAudio','musicPlayer');
+    setStatus('musicStatus','ok',`✓ Música gerada (${(data.byteLength/1024).toFixed(1)} KB)`);
+  } catch(e) { setStatus('musicStatus','err','Erro: '+e.message); }
+}
+
+// ── VOICE DESIGN ───────────────────────────────────
+async function runVoiceDesign() {
+  const desc = document.getElementById('vdDesc').value.trim();
+  const text = document.getElementById('vdText').value.trim();
+  if (!desc) { setStatus('vdStatus','err','Digite uma descrição'); return; }
+  setStatus('vdStatus','loading','Gerando previews de voz...');
+  try {
+    const r = await fetch(`${BASE}/v1/text-to-voice/create-previews`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({voice_description: desc, text})
+    });
+    if (!r.ok) { const e=await r.json(); setStatus('vdStatus','err',`Erro ${r.status}: ${e.detail?.message||''}`); return; }
+    const d = await r.json();
+    setStatus('vdStatus','ok',`✓ ${d.previews?.length||0} previews gerados`);
+    const container = document.getElementById('vdPreviews');
+    container.innerHTML = '';
+    (d.previews||[]).forEach((p,i) => {
+      const audio = Uint8Array.from(atob(p.audio_base64), c => c.charCodeAt(0));
+      const blob = new Blob([audio.buffer], {type:'audio/mpeg'});
+      const url = URL.createObjectURL(blob);
+      const div = document.createElement('div');
+      div.style.cssText = 'background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:10px';
+      div.innerHTML = `
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Preview ${i+1} · ID: <code style="color:var(--accent)">${p.generated_voice_id}</code></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <audio controls src="${url}" style="flex:1;height:36px"></audio>
+          <button class="btn btn-secondary" onclick="saveVoice('${p.generated_voice_id}','Voz Gerada ${i+1}')">💾 Salvar</button>
+        </div>`;
+      container.appendChild(div);
+    });
+  } catch(e) { setStatus('vdStatus','err','Erro: '+e.message); }
+}
+async function saveVoice(gid, name) {
+  const r = await fetch(`${BASE}/v1/text-to-voice`, {
+    method: 'POST', headers: headers(),
+    body: JSON.stringify({generated_voice_id: gid, voice_name: name})
+  });
+  const d = await r.json();
+  if (r.ok) alert(`✓ Voz salva! ID: ${d.voice_id}`);
+  else alert(`Erro: ${d.detail?.message||JSON.stringify(d)}`);
+}
+
+// ── AUDIO ISOLATION ────────────────────────────────
+async function runIsolation() {
+  const file = document.getElementById('isoFile').files[0];
+  if (!file) { setStatus('isoStatus','err','Selecione um arquivo de áudio'); return; }
+  setStatus('isoStatus','loading','Isolando voz...');
+  const fd = new FormData();
+  fd.append('audio', file);
+  try {
+    const r = await fetch(`${BASE}/v1/audio-isolation`, {
+      method: 'POST',
+      headers: {'xi-api-key': getKey()},
+      body: fd,
+    });
+    if (!r.ok) { const e=await r.json(); setStatus('isoStatus','err',`Erro ${r.status}: ${e.detail?.message||''}`); return; }
+    const data = await r.arrayBuffer();
+    audioBlob(data,'audio/mpeg','isoAudio','isoPlayer');
+    setStatus('isoStatus','ok','✓ Voz isolada');
+  } catch(e) { setStatus('isoStatus','err','Erro: '+e.message); }
+}
+
+// ── HISTORY ────────────────────────────────────────
+async function loadHistory() {
+  if (!getKey()) return;
+  setStatus('histStatus','loading','Carregando histórico...');
+  try {
+    const r = await fetch(`${BASE}/v1/history?page_size=20`, {headers: headers()});
+    if (!r.ok) { setStatus('histStatus','err',`Erro ${r.status}`); return; }
+    const d = await r.json();
+    const list = document.getElementById('histList');
+    list.innerHTML = '';
+    (d.history||[]).forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'hist-item';
+      const date = new Date(item.date_unix * 1000).toLocaleString('pt-BR');
+      div.innerHTML = `
+        <div class="hist-info">
+          <div class="hist-text">${item.text || '(sem texto)'}</div>
+          <div class="hist-meta">${item.voice_name || '—'} · ${date} · ${item.character_count_change_to||0} chars</div>
+        </div>
+        <button class="btn btn-secondary" onclick="playHistoryItem('${item.history_item_id}', this)" style="padding:6px 12px">▶</button>
+        <button class="btn btn-danger" onclick="deleteHistoryItem('${item.history_item_id}', this)" style="padding:6px 10px">🗑</button>`;
+      list.appendChild(div);
+    });
+    if (!d.history?.length) list.innerHTML = '<div style="color:var(--text2);font-size:13px">Histórico vazio</div>';
+    hideStatus('histStatus');
+  } catch(e) { setStatus('histStatus','err','Erro: '+e.message); }
+}
+async function playHistoryItem(id, btn) {
+  btn.textContent = '...';
+  try {
+    const r = await fetch(`${BASE}/v1/history/${id}/audio`, {headers: headers(false)});
+    const data = await r.arrayBuffer();
+    const blob = new Blob([data], {type:'audio/mpeg'});
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    audio.play();
+    btn.textContent = '▶';
+  } catch(e) { btn.textContent = '!'; }
+}
+async function deleteHistoryItem(id, btn) {
+  if (!confirm('Excluir este item do histórico?')) return;
+  const r = await fetch(`${BASE}/v1/history/${id}`, {method:'DELETE', headers: headers()});
+  if (r.ok) btn.parentElement.remove();
+}
+
+// ── MODELS ─────────────────────────────────────────
+async function loadModels() {
+  setStatus('modelsStatus','loading','Carregando modelos...');
+  try {
+    const r = await fetch(`${BASE}/v1/models`, {headers: headers()});
+    const d = await r.json();
+    const list = document.getElementById('modelsList');
+    list.innerHTML = (d||[]).map(m => `
+      <div class="model-card">
+        <div class="model-name">${m.name}</div>
+        <div class="model-id">${m.model_id}</div>
+        <div class="model-desc">${m.description||''}</div>
+        <div class="model-badges">
+          ${m.can_be_finetuned ? '<span class="badge">Fine-tunable</span>' : ''}
+          ${m.can_do_text_to_speech ? '<span class="badge">TTS</span>' : ''}
+          ${m.can_do_voice_conversion ? '<span class="badge">Voice Changer</span>' : ''}
+          ${m.can_use_style ? '<span class="badge">Style</span>' : ''}
+          ${m.can_use_speaker_boost ? '<span class="badge">Speaker Boost</span>' : ''}
+          ${m.serves_pro_voices ? '<span class="badge">Pro Voices</span>' : ''}
+          ${(m.languages||[]).slice(0,3).map(l=>`<span class="badge">${l.name}</span>`).join('')}
+          ${(m.languages||[]).length > 3 ? `<span class="badge">+${m.languages.length-3} idiomas</span>` : ''}
+        </div>
+      </div>`).join('');
+    hideStatus('modelsStatus');
+  } catch(e) { setStatus('modelsStatus','err','Erro: '+e.message); }
+}
+
+// ── SAMPLE TEXTS ──────────────────────────────────
+const SAMPLE_TEXTS = [
+  `Olá! Estou gravando minha voz para criar um clone de alta qualidade. O Brasil é um país cheio de belezas naturais e diversidade cultural. Falar de forma clara e natural é essencial para um bom resultado. Vou variar um pouco o ritmo agora — mais devagar... e agora um pouquinho mais rápido. Espero que este texto ajude a capturar minha voz com fidelidade!`,
+
+  `Bom dia a todos! A tecnologia de inteligência artificial transforma nossas vidas todos os dias. As florestas da Amazônia abrigam milhares de espécies únicas e fascinantes. Quando falamos com calma e nitidez, conseguimos capturar melhor nossa voz. Estou animado para explorar as possibilidades dessa tecnologia incrível e ver o resultado final.`,
+
+  `Esta é uma gravação especial da minha voz. Às vezes fico feliz e animado quando aprendo algo novo! Outras vezes, fico pensativo e calmo ao refletir sobre a vida... No final, o que importa é que minha voz seja clara durante toda a leitura. Vou fazer uma pausa aqui — e continuar com energia! Muito obrigado por ouvir.`,
+
+  `Hoje é um ótimo dia para criar um clone da minha voz. Vou falar sobre coisas do cotidiano: café da manhã, trabalho, família e amigos. A tecnologia de síntese de voz está revolucionando a forma como nos comunicamos no mundo inteiro. Cada sílaba que pronuncio com clareza melhora a qualidade do modelo gerado. Pronto, acho que já gravei o suficiente!`,
+
+  `Um, dois, três, testando o microfone! Meu nome é... e esta é a minha voz. Gosto de música, tecnologia e de aprender coisas novas. O céu está azul e o sol brilha forte hoje. Vou contar até dez: um, dois, três, quatro, cinco, seis, sete, oito, nove, dez. Agora vou repetir algumas vogais: A, E, I, O, U. Espero que tenha ficado bom!`,
+];
+let _sampleTextIdx = 0;
+function nextSampleText() {
+  _sampleTextIdx = (_sampleTextIdx + 1) % SAMPLE_TEXTS.length;
+  document.getElementById('sampleTextBox').textContent = SAMPLE_TEXTS[_sampleTextIdx];
+}
+
+// ── GRAVADOR DE VOZ ────────────────────────────────
+let _mediaRecorder = null;
+let _recChunks = [];
+let _recTimer = null;
+let _recSeconds = 0;
+let _recordedBlob = null;
+let _extraRecordingFile = null;
+
+async function toggleRecording() {
+  if (_mediaRecorder && _mediaRecorder.state === 'recording') {
+    _mediaRecorder.stop();
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true, video: false});
+    _recChunks = [];
+    _recordedBlob = null;
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+      ? 'audio/webm;codecs=opus'
+      : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/ogg';
+    _mediaRecorder = new MediaRecorder(stream, {mimeType});
+    _mediaRecorder.ondataavailable = e => { if (e.data.size > 0) _recChunks.push(e.data); };
+    _mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      _recordedBlob = new Blob(_recChunks, {type: mimeType});
+      const url = URL.createObjectURL(_recordedBlob);
+      document.getElementById('recAudio').src = url;
+      document.getElementById('recPlayer').style.display = 'flex';
+      document.getElementById('recUseBtn').style.display = '';
+      clearInterval(_recTimer);
+      document.getElementById('recBtn').textContent = '🎙 Gravar Novamente';
+      document.getElementById('recBtn').classList.remove('recording');
+      const wv = document.getElementById('waveformBar');
+      wv.classList.remove('active');
+      wv.querySelectorAll('span').forEach(s => s.classList.add('idle'));
+    };
+    _mediaRecorder.start(100);
+    _recSeconds = 0;
+    document.getElementById('recTimer').textContent = '00:00';
+    document.getElementById('recTimer').classList.remove('idle');
+    document.getElementById('recBtn').textContent = '⏹ Parar Gravação';
+    document.getElementById('recBtn').classList.add('recording');
+    document.getElementById('recPlayer').style.display = 'none';
+    document.getElementById('recUseBtn').style.display = 'none';
+    document.getElementById('recAddedStatus').style.display = 'none';
+    const wv = document.getElementById('waveformBar');
+    wv.classList.add('active');
+    wv.querySelectorAll('span').forEach(s => s.classList.remove('idle'));
+    _recTimer = setInterval(() => {
+      _recSeconds++;
+      const m = String(Math.floor(_recSeconds/60)).padStart(2,'0');
+      const s = String(_recSeconds%60).padStart(2,'0');
+      document.getElementById('recTimer').textContent = `${m}:${s}`;
+    }, 1000);
+  } catch(e) {
+    alert('Microfone não permitido. Autorize o acesso no navegador.\n\n' + e.message);
+  }
+}
+function useRecording() {
+  if (!_recordedBlob) return;
+  const ext = _recordedBlob.type.includes('ogg') ? 'ogg' : 'webm';
+  _extraRecordingFile = new File([_recordedBlob], `gravacao.${ext}`, {type: _recordedBlob.type});
+  document.getElementById('recAddedStatus').style.display = 'block';
+  document.getElementById('recUseBtn').textContent = '✓ Adicionada';
+  document.getElementById('recUseBtn').disabled = true;
+}
+
+// ── VOICE CLONE ────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('cloneFiles')?.addEventListener('change', function() {
+    const files = Array.from(this.files);
+    const totalMB = (files.reduce((s,f)=>s+f.size,0)/1024/1024).toFixed(1);
+    document.getElementById('cloneFileInfo').textContent =
+      files.length === 0 ? 'Nenhum arquivo selecionado'
+      : `${files.length} arquivo(s) · ${totalMB} MB total`;
+  });
+});
+let _clonedVoiceId = null;
+async function runVoiceClone() {
+  const name = document.getElementById('cloneName').value.trim();
+  const files = document.getElementById('cloneFiles').files;
+  if (!name) { setStatus('cloneStatus','err','Digite um nome para a voz'); return; }
+  if (!files.length) { setStatus('cloneStatus','err','Selecione ao menos um arquivo de áudio'); return; }
+  if (!getKey()) { setStatus('cloneStatus','err','Salve sua API key primeiro'); return; }
+  setStatus('cloneStatus','loading','Enviando áudios e clonando voz... (pode levar alguns segundos)');
+  const fd = new FormData();
+  fd.append('name', name);
+  const desc = document.getElementById('cloneDesc').value.trim();
+  if (desc) fd.append('description', desc);
+  const labels = document.getElementById('cloneLabels').value.trim();
+  if (labels) {
+    const labObj = {};
+    labels.split(',').map(l=>l.trim()).filter(Boolean).forEach((l,i) => labObj['label_'+i]=l);
+    fd.append('labels', JSON.stringify(labObj));
+  }
+  for (const f of files) fd.append('files', f);
+  if (_extraRecordingFile) fd.append('files', _extraRecordingFile);
+  try {
+    const r = await fetch(`${BASE}/v1/voices/add`, {
+      method: 'POST',
+      headers: {'xi-api-key': getKey()},
+      body: fd,
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      setStatus('cloneStatus','err',`Erro ${r.status}: ${d.detail?.message || JSON.stringify(d.detail) || JSON.stringify(d)}`);
+      return;
+    }
+    _clonedVoiceId = d.voice_id;
+    setStatus('cloneStatus','ok','✓ Voz clonada!');
+    document.getElementById('cloneResultName').textContent = name;
+    document.getElementById('cloneResultId').textContent = d.voice_id;
+    document.getElementById('cloneResult').style.display = 'block';
+    loadVoices();
+  } catch(e) { setStatus('cloneStatus','err','Erro de rede: '+e.message); }
+}
+function useClonedVoice() {
+  if (!_clonedVoiceId) return;
+  document.getElementById('ttsVoice').value = _clonedVoiceId;
+  showSection('tts', document.querySelector('[data-section=tts]'));
+}
+async function loadClonedVoices() {
+  if (!getKey()) return;
+  try {
+    const r = await fetch(`${BASE}/v1/voices`, {headers: headers()});
+    const d = await r.json();
+    const cloned = (d.voices||[]).filter(v => v.category === 'cloned');
+    const list = document.getElementById('clonedVoicesList');
+    if (!cloned.length) {
+      list.innerHTML = '<div style="color:var(--text2);font-size:13px">Nenhuma voz clonada encontrada</div>';
+      return;
+    }
+    list.innerHTML = cloned.map(v => `
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px">${v.name}</div>
+          <div style="font-size:11px;color:var(--accent);font-family:monospace">${v.voice_id}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px">${v.description||''}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${v.preview_url ? `<button class="btn btn-secondary" style="padding:5px 10px;font-size:12px" onclick="previewVoiceUrl('${v.preview_url.replace(/'/g,"\\'")}',this)">🔊 Preview</button>` : ''}
+          <button class="btn btn-primary" style="padding:5px 10px;font-size:12px" onclick="document.getElementById('ttsVoice').value='${v.voice_id}';showSection('tts',document.querySelector('[data-section=tts]'))">Usar TTS</button>
+          <button class="btn btn-danger" style="padding:5px 10px;font-size:12px" onclick="deleteClonedVoice('${v.voice_id}',this)">🗑 Excluir</button>
+        </div>
+      </div>`).join('');
+  } catch(e) {}
+}
+async function deleteClonedVoice(id, btn) {
+  if (!confirm('Excluir esta voz clonada permanentemente?')) return;
+  const r = await fetch(`${BASE}/v1/voices/${id}`, {method:'DELETE', headers: headers()});
+  if (r.ok) { btn.closest('div[style]').remove(); loadVoices(); }
+  else alert('Erro ao excluir a voz');
+}
+
+// ── CONVAI WEBSOCKET ───────────────────────────────
+let convaiConnected = false;
+function addChatMsg(role, text) {
+  const box = document.getElementById('chatBox');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+async function toggleConvai() {
+  if (convaiConnected) {
+    if (ws) { ws.close(); ws = null; }
+    convaiConnected = false;
+    document.getElementById('convaiConnBtn').textContent = '🔗 Conectar';
+    document.getElementById('convaiSendBtn').disabled = true;
+    addChatMsg('system', 'Desconectado.');
+    return;
+  }
+  const agentId = document.getElementById('convaiAgentId').value.trim();
+  if (!agentId) { alert('Digite o Agent ID'); return; }
+  addChatMsg('system', 'Obtendo URL de conexão...');
+  try {
+    const r = await fetch(`${BASE}/v1/convai/conversation/get-signed-url?agent_id=${agentId}`, {headers: headers()});
+    if (!r.ok) { addChatMsg('system', `Erro ao obter URL: ${r.status}`); return; }
+    const d = await r.json();
+    ws = new WebSocket(d.signed_url);
+    ws.onopen = () => {
+      convaiConnected = true;
+      document.getElementById('convaiConnBtn').textContent = '⏹ Desconectar';
+      document.getElementById('convaiSendBtn').disabled = false;
+      addChatMsg('system', 'Conectado ao agente!');
+    };
+    ws.onmessage = (e) => {
+      try {
+        const msg = JSON.parse(e.data);
+        if (msg.type === 'agent_response' && msg.agent_response_event?.agent_response) {
+          addChatMsg('agent', msg.agent_response_event.agent_response);
+        } else if (msg.type === 'audio') {
+          // Decodifica base64 e reproduz
+          const audio = new Audio('data:audio/mpeg;base64,' + msg.audio_event?.audio_base_64 || '');
+          audio.play().catch(()=>{});
+        }
+      } catch(err) { console.log('WS msg:', e.data); }
+    };
+    ws.onerror = () => addChatMsg('system', 'Erro na conexão WebSocket');
+    ws.onclose = () => {
+      convaiConnected = false;
+      document.getElementById('convaiConnBtn').textContent = '🔗 Conectar';
+      document.getElementById('convaiSendBtn').disabled = true;
+      addChatMsg('system', 'Conexão encerrada.');
+    };
+  } catch(e) { addChatMsg('system', 'Erro: '+e.message); }
+}
+function sendConvaiMsg() {
+  const input = document.getElementById('convaiInput');
+  const text = input.value.trim();
+  if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
+  addChatMsg('user', text);
+  ws.send(JSON.stringify({user_message: text}));
+  input.value = '';
+}
+async function loadAgents() {
+  if (!getKey()) return;
+  try {
+    const r = await fetch(`${BASE}/v1/convai/agents`, {headers: headers()});
+    if (!r.ok) return;
+    const d = await r.json();
+    const list = document.getElementById('agentsList');
+    list.innerHTML = '';
+    (d.agents||[]).forEach(a => {
+      const div = document.createElement('div');
+      div.style.cssText = 'background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px';
+      div.innerHTML = `
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px">${a.name}</div>
+          <div style="font-size:11px;color:var(--accent);font-family:monospace">${a.agent_id}</div>
+        </div>
+        <button class="btn btn-secondary" onclick="document.getElementById('convaiAgentId').value='${a.agent_id}'; showSection('convai',document.querySelector('[data-section=convai]'))" style="padding:6px 12px;font-size:12px">Usar</button>`;
+      list.appendChild(div);
+    });
+    if (!d.agents?.length) list.innerHTML = '<div style="color:var(--text2);font-size:13px">Nenhum agente encontrado</div>';
+  } catch(e) {}
+}
+</script>
+</body>
+</html>
