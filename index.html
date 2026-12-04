@@ -64,18 +64,19 @@
   }
   .api-key-bar { display: flex; align-items: center; gap: 8px; }
   .api-key-bar input {
-    background: rgba(255,255,255,.04);
-    border: 1px solid var(--border);
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(249,115,22,.2);
     color: var(--text);
     border-radius: 10px;
     padding: 7px 14px;
-    width: 300px;
+    width: 320px;
     font-family: 'Courier New', monospace;
     font-size: 12px;
     outline: none;
     transition: border-color .2s, box-shadow .2s;
   }
-  .api-key-bar input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249,115,22,.1); }
+  .api-key-bar input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249,115,22,.12); }
+  .api-key-bar input::placeholder { color: rgba(133,133,148,.6); }
   .btn-save {
     background: linear-gradient(135deg, #f97316 0%, #ea6c09 100%);
     color: #000;
@@ -492,6 +493,52 @@
     min-height: 100px;
   }
 
+  /* ── WELCOME BANNER ── */
+  .welcome-banner {
+    background: linear-gradient(135deg, rgba(249,115,22,.14) 0%, rgba(234,108,9,.05) 100%);
+    border: 1px solid rgba(249,115,22,.35);
+    border-radius: 18px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    box-shadow: 0 4px 32px rgba(249,115,22,.08);
+  }
+  .welcome-banner.hidden { display: none; }
+  .welcome-icon {
+    width: 54px; height: 54px; min-width: 54px;
+    background: linear-gradient(135deg, #f97316, #ea6c09);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 4px 20px rgba(249,115,22,.5);
+  }
+  .welcome-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; letter-spacing: -.01em; }
+  .welcome-sub { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .welcome-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .welcome-step { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .step-num {
+    width: 22px; height: 22px; min-width: 22px;
+    background: rgba(249,115,22,.2); border: 1px solid rgba(249,115,22,.4);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--accent);
+  }
+  /* ── CARD HEADERS ── */
+  .card-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 16px;
+    background: linear-gradient(180deg, #f97316, #ea6c09);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
   /* ── SCROLLBAR ── */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -576,6 +623,22 @@
   <!-- MAIN CONTENT -->
   <div class="content">
 
+    <!-- WELCOME BANNER -->
+    <div class="welcome-banner" id="welcomeBanner">
+      <div class="welcome-icon">🔑</div>
+      <div>
+        <div class="welcome-title">Configure sua API Key</div>
+        <div class="welcome-sub">Para usar o ElevenLabs Playground você precisa de uma API key gratuita.<br>
+          Crie sua conta em <strong>elevenlabs.io</strong>, copie a chave e cole no campo no topo da página.</div>
+        <div class="welcome-steps">
+          <div class="welcome-step"><div class="step-num">1</div> Acesse <strong>elevenlabs.io</strong> → faça login</div>
+          <div class="welcome-step"><div class="step-num">2</div> Vá em <strong>Profile → API Keys</strong> → copie sua chave</div>
+          <div class="welcome-step"><div class="step-num">3</div> Cole no campo <strong>"xi-api-key"</strong> no topo e clique em <strong>Salvar</strong></div>
+          <div class="welcome-step"><div class="step-num">4</div> As vozes carregam automaticamente ✓</div>
+        </div>
+      </div>
+    </div>
+
     <!-- ══ TEXT-TO-SPEECH ══ -->
     <div class="section active" id="sec-tts">
       <div>
@@ -599,7 +662,8 @@
               <span style="font-size:10px;color:var(--text2);cursor:pointer;font-weight:400" onclick="loadTTSModels(true)">🔄 recarregar</span>
             </label>
             <select id="ttsModel">
-              <option value="eleven_multilingual_v2">eleven_multilingual_v2 — melhor qualidade</option>
+              <option value="eleven_v3">eleven_v3 — ⭐ Mais recente (2025)</option>
+              <option value="eleven_multilingual_v2" selected>eleven_multilingual_v2 — Melhor qualidade</option>
               <option value="eleven_flash_v2_5">eleven_flash_v2_5 — Flash v2.5 (rápido)</option>
               <option value="eleven_flash_v2">eleven_flash_v2 — Flash v2</option>
               <option value="eleven_turbo_v2_5">eleven_turbo_v2_5 — Turbo v2.5</option>
@@ -1138,6 +1202,7 @@ function saveApiKey() {
   if (k) {
     localStorage.setItem('el_key', k);
     setStatus('apiSaveStatus', 'ok', '✓ Chave salva');
+    document.getElementById('welcomeBanner')?.classList.add('hidden');
     loadVoices();
     loadSubscription();
     loadTTSModels();
@@ -1286,6 +1351,7 @@ window.addEventListener('load', () => {
   const saved = localStorage.getItem('el_key');
   if (saved) {
     document.getElementById('apiKeyInput').value = saved;
+    document.getElementById('welcomeBanner')?.classList.add('hidden');
     loadVoices();
     loadSubscription();
     loadTTSModels();
@@ -1839,7 +1905,7 @@ async function runVoiceClone() {
   const name = document.getElementById('cloneName').value.trim();
   const files = document.getElementById('cloneFiles').files;
   if (!name) { setStatus('cloneStatus','err','Digite um nome para a voz'); return; }
-  if (!files.length) { setStatus('cloneStatus','err','Selecione ao menos um arquivo de áudio'); return; }
+  if (!files.length && !_extraRecordingFile) { setStatus('cloneStatus','err','Selecione um arquivo de áudio ou grave pelo microfone'); return; }
   if (!getKey()) { setStatus('cloneStatus','err','Salve sua API key primeiro'); return; }
   setStatus('cloneStatus','loading','Enviando áudios e clonando voz... (pode levar alguns segundos)');
   const fd = new FormData();
